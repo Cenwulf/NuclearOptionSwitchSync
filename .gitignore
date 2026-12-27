@@ -1,0 +1,34 @@
+# Build outputs & inputs
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Dd]irectory.[Bb]uild.props
+
+# Compiled binaries & archives
+*.dll
+*.pdb
+*.exe
+*.zip
+
+# Visual Studio / VS Code / Rider caches
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.sln.docstates
+*.slnx
+
+# NuGet & MSBuild artifacts
+*.nuget.props
+*.nuget.targets
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# OS files
+Thumbs.db
+.DS_Store
