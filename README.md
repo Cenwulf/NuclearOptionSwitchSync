@@ -38,6 +38,7 @@ Designed for HOTAS setups (such as the Thrustmaster Warthog), NOSS eliminates th
 
 1. Download and open [NOMM](https://github.com/Combat787/NOMM).
 2. Search for **Nuclear Option Switch Sync (NOSS)** and click **Install**.
+
 _Note: [Pull request](https://github.com/KopterBuzz/NOMNOM/pull/783) pending..._
 
 ### Option 2: Manual Installation (BepInEx 5)
