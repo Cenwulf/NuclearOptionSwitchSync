@@ -718,14 +718,14 @@ namespace NOSS
             }
 
             // --- F. SEPARATED FLIGHT ASSIST (PITCH LIMITER) ---
-            if (Plugin.IsCustomMode("Flight Assist (Split)", out SwitchMode faMode))
+            if (Plugin.IsCustomMode("Flight Assist (NOSS)", out SwitchMode faMode))
             {
                 if (faMode == SwitchMode.Chord)
                 {
-                    if (Plugin.EvaluateSwitchState(player, "Flight Assist (Split)", Plugin.ACTION_FLIGHT_ASSIST, faMode, out _))
+                    if (Plugin.EvaluateSwitchState(player, "Flight Assist (NOSS)", Plugin.ACTION_FLIGHT_ASSIST, faMode, out _))
                         ac.TogglePitchLimiter();
                 }
-                else if (Plugin.EvaluateSwitchState(player, "Flight Assist (Split)", Plugin.ACTION_FLIGHT_ASSIST, faMode, out bool desiredFA))
+                else if (Plugin.EvaluateSwitchState(player, "Flight Assist (NOSS)", Plugin.ACTION_FLIGHT_ASSIST, faMode, out bool desiredFA))
                 {
                     if (ac.flightAssist != desiredFA)
                         ac.SetFlightAssist(desiredFA);
@@ -737,14 +737,14 @@ namespace NOSS
             }
 
             // --- G. SEPARATED AUTO-HOVER ---
-            if (Plugin.IsCustomMode("Auto-Hover (Split)", out SwitchMode hoverMode))
+            if (Plugin.IsCustomMode("Auto-Hover (NOSS)", out SwitchMode hoverMode))
             {
                 if (hoverMode == SwitchMode.Chord)
                 {
-                    if (Plugin.EvaluateSwitchState(player, "Auto-Hover (Split)", Plugin.ACTION_AUTO_HOVER, hoverMode, out _))
+                    if (Plugin.EvaluateSwitchState(player, "Auto-Hover (NOSS)", Plugin.ACTION_AUTO_HOVER, hoverMode, out _))
                         ac.GetControlsFilter().ToggleAutoHover();
                 }
-                else if (Plugin.EvaluateSwitchState(player, "Auto-Hover (Split)", Plugin.ACTION_AUTO_HOVER, hoverMode, out bool desiredHover))
+                else if (Plugin.EvaluateSwitchState(player, "Auto-Hover (NOSS)", Plugin.ACTION_AUTO_HOVER, hoverMode, out bool desiredHover))
                 {
                     if (ac.IsAutoHoverEnabled() != desiredHover)
                         ac.GetControlsFilter().ToggleAutoHover();
