@@ -2,7 +2,7 @@
 
 **NOSS** is a client-side BepInEx 5 plugin for **Nuclear Option** that adds Elite Dangerous–style **Toggle / Hold / Hold (Inv) / Chord** behavior modes and dual controller binding slots directly into the game's native **Settings > Controls** menu.
 
-Designed for HOTAS setups (such as the Thrustmaster Warthog), NOSS eliminates the need for external virtual joystick or key-mapping software by allowing physical 2-position and 3-position switches to stay permanently synchronized with aircraft systems—even across delayed animations like landing gear extension/retraction.
+Designed for HOTAS setups (such as the Thrustmaster Warthog), NOSS eliminates the need for external virtual joystick or key-mapping software by allowing physical 2-position and 3-position switches to stay permanently synchronized with aircraft systems, even across delayed animations like landing gear extension/retraction.
 
 ---
 
@@ -10,9 +10,9 @@ Designed for HOTAS setups (such as the Thrustmaster Warthog), NOSS eliminates th
 
 - **Native `Mode` Column in Settings > Controls:** Click the mode button next to supported actions to cycle between:
   - **`Toggle`**: Standard momentary pushbutton behavior.
-  - **`Hold`**: 2-way switch mode — Switch **ON** (pressed) activates the system; Switch **OFF** (released) deactivates it.
-  - **`Hold (Inv)`**: Inverted 2-way switch mode — Switch **ON** (pressed) deactivates the system; Switch **OFF** (released) activates it (ideal for landing gear levers where UP = Retract and DOWN = Deploy).
-  - **`Chord`**: Dual-switch safety mode — requires **at least two** bound controller buttons to be held simultaneously before triggering (ideal for guarding **Eject** behind two switches).
+  - **`Hold`**: 2-way switch mode - Switch **ON** (pressed) activates the system; Switch **OFF** (released) deactivates it.
+  - **`Hold (Inv)`**: Inverted 2-way switch mode - Switch **ON** (pressed) deactivates the system; Switch **OFF** (released) activates it (ideal for landing gear levers where UP = Retract and DOWN = Deploy).
+  - **`Chord`**: Dual-switch safety mode - requires **at least two** bound controller buttons to be held simultaneously before triggering (ideal for guarding **Eject** behind two switches).
 - **Dual Controller Binding Slots:** Expands the native Controller column to **2 side-by-side slots** for every action in the game.
 - **Separated `Flight Assist` & `Auto-Hover` Actions:** Splits Nuclear Option's combined tap/hold `Flight Assist` bind into dedicated **`Flight Assist (Split)`** and **`Auto-Hover (Split)`** actions so each can use independent `Toggle` or `Hold` switch modes.
 - **Delayed-Transition State Polling & Multiplayer Rate-Limit Safety:** Continuously polls aircraft state across long animations (such as landing gear) until locked in the requested position, with built-in `0.25s` RPC cooldowns for multiplayer server compatibility.
