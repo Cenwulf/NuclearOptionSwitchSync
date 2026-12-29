@@ -17,9 +17,9 @@ Designed for HOTAS setups (such as the Thrustmaster Warthog), NOSS eliminates th
 - **Separated `Flight Assist` & `Auto-Hover` Actions:** Splits Nuclear Option's combined tap/hold `Flight Assist` bind into dedicated **`Flight Assist (Split)`** and **`Auto-Hover (Split)`** actions so each can use independent `Toggle` or `Hold` switch modes.
 - **Delayed-Transition State Polling & Multiplayer Rate-Limit Safety:** Continuously polls aircraft state across long animations (such as landing gear) until locked in the requested position, with built-in `0.25s` RPC cooldowns for multiplayer server compatibility.
 
-| ![Before Mod](.github/assets/vanilla_controls_menu.png) | ![After Mod](.github/assets/modded_controls_menu.png) |
-| :-----------------------------------------------------: | :---------------------------------------------------: |
-|            **Before:** Default controls menu            |            **After:** Modded controls menu            |
+| ![Before Mod](.github/assets/vanilla_controls_menu.png?raw=true) | ![After Mod](.github/assets/modded_controls_menu.png?raw=true) |
+| :--------------------------------------------------------------: | :------------------------------------------------------------: |
+|                **Before:** Default controls menu                 |                **After:** Modded controls menu                 |
 
 ---
 
