@@ -1,6 +1,6 @@
 # Nuclear Option Switch Sync (NOSS)
 
-**NOSS** is a client-side BepInEx 5 plugin for **Nuclear Option** that adds Elite Dangerous–style **Toggle / Hold / Hold (Inv) / Chord** behavior modes and dual controller binding slots directly into the game's native **Settings > Controls** menu.
+**NOSS** is a client-side BepInEx 5 plugin for **Nuclear Option** that adds Elite Dangerous-style **Toggle / Hold / Hold (Inv) / Chord** behavior modes and dual controller binding slots directly into the game's native **Settings > Controls** menu.
 
 Designed for HOTAS setups (such as the Thrustmaster Warthog), NOSS eliminates the need for external virtual joystick or key-mapping software by allowing physical 2-position and 3-position switches to stay permanently synchronized with aircraft systems, even across delayed animations like landing gear extension/retraction.
 
