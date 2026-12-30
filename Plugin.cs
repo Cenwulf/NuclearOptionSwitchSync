@@ -120,6 +120,12 @@ namespace NOSS
                 SwitchMode.HoldInvert => SwitchMode.Chord,
                 _ => SwitchMode.Toggle
             };
+
+            if (LatchedHoldStates.ContainsKey(actionName))
+            {
+                LatchedHoldStates[actionName] = false;
+            }
+
             Instance.Config.Save();
             return entry.Value;
         }
@@ -211,6 +217,14 @@ namespace NOSS
             var action = ReInput.mapping.GetAction(actionName);
             if (action == null) return false;
 
+            if (!HasAnyBinding(player, action.id))
+            {
+                LatchedHoldStates[actionName] = false;
+                _toggleEdgeLock.Remove(actionName);
+                _chordTriggeredLock.Remove(actionName);
+                return false;
+            }
+
             SwitchMode mode = ActionModes.TryGetValue(actionName, out var entry) ? entry.Value : SwitchMode.Hold;
             bool rawHeld = player.GetButton(action.id);
 
@@ -246,6 +260,19 @@ namespace NOSS
                 default:
                     return rawHeld;
             }
+        }
+        internal static bool HasAnyBinding(Player player, int actionId)
+        {
+            if (player == null) return false;
+            foreach (ControllerMap map in player.controllers.maps.GetAllMaps())
+            {
+                if (!map.enabled) continue;
+                foreach (ActionElementMap _ in map.ElementMapsWithAction(actionId))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
     }
 
@@ -487,6 +514,12 @@ namespace NOSS
         {
             if (action.type == InputActionType.Axis)
             {
+                if (Plugin.ActionModes.TryGetValue(action.name, out var axisConfigEntry))
+                {
+                    // Place the Mode button 1 row down directly on the "Apply Brakes" row
+                    CreateModeButton(mapCategoryId, action.name, axisConfigEntry, buttonPrefab, rowHeight, yPos - rowHeight);
+                }
+
                 if (showFullAxis) yPos -= rowHeight;
                 if (showSplitAxis) yPos -= rowHeight * 2;
                 return;
@@ -651,6 +684,8 @@ namespace NOSS
     [HarmonyPatch(typeof(PilotPlayerState), "PlayerControls")]
     public static class PilotControlsHoldSyncPatch
     {
+        private static int _lastAircraftId = -1;
+
         static void Postfix(PilotPlayerState __instance)
         {
             Player player = Traverse.Create(__instance).Field("player").GetValue<Player>();
@@ -660,6 +695,13 @@ namespace NOSS
                 return;
 
             Aircraft ac = pilot.aircraft;
+
+            if (ac.GetInstanceID() != _lastAircraftId)
+            {
+                _lastAircraftId = ac.GetInstanceID();
+                Plugin.LatchedHoldStates["Brake"] = false;
+                Plugin.LatchedHoldStates["Axis Modifier"] = false;
+            }
 
             // --- A. LANDING GEAR ---
             if (Plugin.IsCustomMode("Gear", out SwitchMode gearMode))
@@ -789,18 +831,22 @@ namespace NOSS
             }
 
             // --- F. TURRET CONTROL ---
-            if (Plugin.IsCustomMode("Turret Control", out SwitchMode turretMode) && SceneSingleton<CombatHUD>.i != null)
+            if (Plugin.IsCustomMode("Turret Control", out SwitchMode turretMode)
+                && SceneSingleton<CombatHUD>.i != null)
             {
                 if (turretMode == SwitchMode.Chord)
                 {
                     if (Plugin.EvaluateSwitchState(player, "Turret Control", -1, turretMode, out _))
+                    {
                         SceneSingleton<CombatHUD>.i.ToggleAutoControl();
+                    }
                 }
                 else if (Plugin.EvaluateSwitchState(player, "Turret Control", -1, turretMode, out bool desiredTurretAuto))
                 {
-                    bool currentlyAuto = Traverse.Create(SceneSingleton<CombatHUD>.i).Field("turretAutoControl").GetValue<bool>();
-                    if (currentlyAuto != desiredTurretAuto)
+                    if (SceneSingleton<CombatHUD>.i.turretAutoControl != desiredTurretAuto)
+                    {
                         SceneSingleton<CombatHUD>.i.ToggleAutoControl();
+                    }
                 }
             }
 

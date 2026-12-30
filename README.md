@@ -16,6 +16,7 @@ Designed for HOTAS setups (such as the Thrustmaster Warthog), NOSS eliminates th
 - **Dual Controller Binding Slots:** Expands the native Controller column to **2 side-by-side slots** for every action in the game.
 - **Separated `Flight Assist` & `Auto-Hover` Actions:** Splits Nuclear Option's combined tap/hold `Flight Assist` bind into dedicated **`Flight Assist (NOSS)`** and **`Auto-Hover (NOSS)`** actions so each can use independent `Toggle` or `Hold` switch modes.
 - **Delayed-Transition State Polling & Multiplayer Rate-Limit Safety:** Continuously polls aircraft state across long animations (such as landing gear) until locked in the requested position, with built-in `0.25s` RPC cooldowns for multiplayer server compatibility.
+- **Latching Support for Native Hold Controls:** Allows **`Apply Brakes`** and **`Axis Modifier`** (default `Hold`) to be switched to **`Toggle`** or **`Chord`** so a single press latches wheel brakes or persistent VTOL/custom throttle axis control on and off.
 
 | ![Before Mod](.github/assets/vanilla_controls_menu.png?raw=true) | ![After Mod](.github/assets/modded_controls_menu.png?raw=true) |
 | :--------------------------------------------------------------: | :------------------------------------------------------------: |
@@ -30,6 +31,10 @@ Designed for HOTAS setups (such as the Thrustmaster Warthog), NOSS eliminates th
 - **Night Vision** (`Night Vis`)
 - **Engine Ignition** (`Toggle Engine`)
 - **Navigation Lights** (`Nav Lights`)
+- **Link Guns** (`Link Guns`)
+- **Turret Control** (`Turret Control`)
+- **Apply Brakes** (`Brake` — defaults to `Hold`; supports `Toggle` / `Chord` parking-brake latching)
+- **Axis Modifier** (`Axis Modifier` — defaults to `Hold`; supports `Toggle` / `Chord` persistent latching)
 - **Flight Assist** (`Flight Assist (NOSS)`)
 - **Auto-Hover** (`Auto-Hover (NOSS)`)
 - **Eject** (`Eject`)
