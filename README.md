@@ -33,11 +33,11 @@ Designed for HOTAS setups (such as the Thrustmaster Warthog), NOSS eliminates th
 - **Navigation Lights** (`Nav Lights`)
 - **Link Guns** (`Link Guns`)
 - **Turret Control** (`Turret Control`)
-- **Apply Brakes** (`Brake` — defaults to `Hold`; supports `Toggle` / `Chord` parking-brake latching)
-- **Axis Modifier** (`Axis Modifier` — defaults to `Hold`; supports `Toggle` / `Chord` persistent latching)
+- **Apply Brakes** (`Brake` - defaults to `Hold`; supports `Toggle` / `Chord` parking-brake latching)
+- **Axis Modifier** (`Axis Modifier` - defaults to `Hold`; supports `Toggle` / `Chord` persistent latching)
 - **Flight Assist** (`Flight Assist (NOSS)`)
 - **Auto-Hover** (`Auto-Hover (NOSS)`)
-- **Eject** (`Eject`)
+- **Eject** (`Eject` - intended for `Chord` dual-switch safety; avoid `Hold` modes to prevent immediate ejection)
 
 ---
 
