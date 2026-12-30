@@ -9,7 +9,7 @@ Designed for HOTAS setups (such as the Thrustmaster Warthog), NOSS eliminates th
 ## Features
 
 - **Native `Mode` Column in Settings > Controls:** Click the mode button next to supported actions to cycle between:
-  - **`Toggle`**: Standard momentary pushbutton behavior.
+  - **`Toggle`**: Standard momentary pushbutton behaviour, the default for vanilla Nuclear Option key bindings.
   - **`Hold`**: 2-way switch mode - Switch **ON** (pressed) activates the system; Switch **OFF** (released) deactivates it.
   - **`Hold (Inv)`**: Inverted 2-way switch mode - Switch **ON** (pressed) deactivates the system; Switch **OFF** (released) activates it (ideal for landing gear levers where UP = Retract and DOWN = Deploy).
   - **`Chord`**: Dual-switch safety mode - requires **at least two** bound controller buttons to be held simultaneously before triggering (ideal for guarding **Eject** behind two switches).
