@@ -22,7 +22,7 @@ namespace NOSS
         Chord       // Dual-switch safety: Requires 2+ bound controller buttons held simultaneously
     }
 
-    [BepInPlugin("com.noss.nuclearoption", "NOSS", "2.2.0")]
+    [BepInPlugin("com.noss.nuclearoption", "NOSS", "1.0.0")]
     public class Plugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -75,7 +75,7 @@ namespace NOSS
 
             var harmony = new Harmony("com.noss.nuclearoption");
             harmony.PatchAll();
-            Log.LogInfo("NOSS 2.2 loaded!");
+            Log.LogInfo("NOSS 1.0.0 loaded!");
         }
 
         internal static bool IsCustomMode(string actionName, out SwitchMode mode)
