@@ -22,20 +22,33 @@ namespace NOSS
         Chord       // Dual-switch safety: Requires 2+ bound controller buttons held simultaneously
     }
 
-    [BepInPlugin("com.noss.nuclearoption", "NOSS", "1.0.0")]
+    [BepInPlugin("com.noss.nuclearoption", "NOSS", "1.1.0")]
     public class Plugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
         internal static Plugin Instance;
 
-        // Deterministic high IDs for separated Flight Assist & Auto-Hover actions
         public const int ACTION_FLIGHT_ASSIST = 9001;
         public const int ACTION_AUTO_HOVER = 9002;
+        public const string NAME_FLIGHT_ASSIST = "Flight Assist (NOSS)";
+        public const string NAME_AUTO_HOVER = "Auto-Hover (NOSS)";
 
-        // Config entries storing Toggle / Hold / HoldInvert / Chord mode for each toggleable action
         internal static readonly Dictionary<string, ConfigEntry<SwitchMode>> ActionModes = new Dictionary<string, ConfigEntry<SwitchMode>>();
 
-        // List of native & split actions that support Toggle / Hold / Chord switching
+        // Actions that natively behave as continuous Hold inputs (default to Hold instead of Toggle)
+        internal static readonly HashSet<string> NativeHoldActions = new HashSet<string>
+        {
+            "Brake",
+            "Axis Modifier"
+        };
+
+        // Latched states for native Hold actions when switched to Toggle or Chord mode
+        internal static readonly Dictionary<string, bool> LatchedHoldStates = new Dictionary<string, bool>
+        {
+            { "Brake", false },
+            { "Axis Modifier", false }
+        };
+
         internal static readonly string[] SupportedActions = new string[]
         {
             "Gear",
@@ -43,10 +56,15 @@ namespace NOSS
             "Night Vis",
             "Toggle Engine",
             "Nav Lights",
+            "Link Guns",
+            "Turret Control",
+            "Brake",
+            "Axis Modifier",
             "Eject",
-            "Flight Assist (NOSS)",
-            "Auto-Hover (NOSS)"
+            NAME_FLIGHT_ASSIST,
+            NAME_AUTO_HOVER
         };
+
 
         // Delayed transition state polling for Landing Gear
         internal static bool? DesiredGearDown = null;
@@ -65,17 +83,18 @@ namespace NOSS
             foreach (string actionName in SupportedActions)
             {
                 string safeKey = actionName.Replace(" ", "_").Replace("(", "").Replace(")", "");
+                SwitchMode defaultMode = NativeHoldActions.Contains(actionName) ? SwitchMode.Hold : SwitchMode.Toggle;
                 ActionModes[actionName] = Config.Bind(
                     "SwitchModes",
                     safeKey,
-                    SwitchMode.Toggle,
+                    defaultMode,
                     $"Input behavior for '{actionName}': Toggle, Hold, HoldInvert, or Chord."
                 );
             }
 
             var harmony = new Harmony("com.noss.nuclearoption");
             harmony.PatchAll();
-            Log.LogInfo("NOSS 1.0.0 loaded!");
+            Log.LogInfo("NOSS 1.1.0 loaded!");
         }
 
         internal static bool IsCustomMode(string actionName, out SwitchMode mode)
@@ -184,6 +203,49 @@ namespace NOSS
             }
 
             return heldCount >= 2;
+        }
+        private static readonly HashSet<string> _toggleEdgeLock = new HashSet<string>();
+
+        internal static bool EvaluateNativeHoldAction(Player player, string actionName)
+        {
+            var action = ReInput.mapping.GetAction(actionName);
+            if (action == null) return false;
+
+            SwitchMode mode = ActionModes.TryGetValue(actionName, out var entry) ? entry.Value : SwitchMode.Hold;
+            bool rawHeld = player.GetButton(action.id);
+
+            switch (mode)
+            {
+                case SwitchMode.Hold:
+                    return rawHeld;
+                case SwitchMode.HoldInvert:
+                    return !rawHeld;
+                case SwitchMode.Toggle:
+                    if (rawHeld && !_toggleEdgeLock.Contains(actionName))
+                    {
+                        _toggleEdgeLock.Add(actionName);
+                        LatchedHoldStates[actionName] = !LatchedHoldStates[actionName];
+                    }
+                    else if (!rawHeld)
+                    {
+                        _toggleEdgeLock.Remove(actionName);
+                    }
+                    return LatchedHoldStates[actionName];
+                case SwitchMode.Chord:
+                    bool chordActive = IsChordSatisfied(player, actionName, action.id);
+                    if (chordActive && !_chordTriggeredLock.Contains(actionName))
+                    {
+                        _chordTriggeredLock.Add(actionName);
+                        LatchedHoldStates[actionName] = !LatchedHoldStates[actionName];
+                    }
+                    else if (!chordActive)
+                    {
+                        _chordTriggeredLock.Remove(actionName);
+                    }
+                    return LatchedHoldStates[actionName];
+                default:
+                    return rawHeld;
+            }
         }
     }
 
@@ -512,16 +574,33 @@ namespace NOSS
     }
 
     // =========================================================================
-    // 4. SUPPRESS NATIVE MOMENTARY TOGGLES WHEN IN HOLD OR CHORD MODE
+    // 4. INTERCEPT NATIVE GETBUTTONDOWN & GETBUTTON FOR HOLD / CHORD / LATCHING
     // =========================================================================
     [HarmonyPatch(typeof(Player), "GetButtonDown", new Type[] { typeof(string) })]
     public static class SuppressNativeButtonDownPatch
     {
         static bool Prefix(string actionName, ref bool __result)
         {
+            if (Plugin.NativeHoldActions.Contains(actionName))
+                return true;
+
             if (Plugin.IsCustomMode(actionName, out _))
             {
                 __result = false;
+                return false;
+            }
+            return true;
+        }
+    }
+
+    [HarmonyPatch(typeof(Player), "GetButton", new Type[] { typeof(string) })]
+    public static class OverrideNativeHoldGetButtonPatch
+    {
+        static bool Prefix(Player __instance, string actionName, ref bool __result)
+        {
+            if (Plugin.NativeHoldActions.Contains(actionName))
+            {
+                __result = Plugin.EvaluateNativeHoldAction(__instance, actionName);
                 return false;
             }
             return true;
@@ -693,7 +772,39 @@ namespace NOSS
                 }
             }
 
-            // --- E. EJECT (CHORD SAFETY FOR DUAL SWITCHES) ---
+            // --- E. LINK GUNS ---
+            if (Plugin.IsCustomMode("Link Guns", out SwitchMode gunsMode) && ac.weaponManager != null)
+            {
+                if (gunsMode == SwitchMode.Chord)
+                {
+                    if (Plugin.EvaluateSwitchState(player, "Link Guns", -1, gunsMode, out _))
+                        ac.weaponManager.ToggleGunsLinked();
+                }
+                else if (Plugin.EvaluateSwitchState(player, "Link Guns", -1, gunsMode, out bool desiredLinked))
+                {
+                    bool currentlyLinked = Traverse.Create(ac.weaponManager).Field("gunsLinked").GetValue<bool>();
+                    if (currentlyLinked != desiredLinked)
+                        ac.weaponManager.ToggleGunsLinked();
+                }
+            }
+
+            // --- F. TURRET CONTROL ---
+            if (Plugin.IsCustomMode("Turret Control", out SwitchMode turretMode) && SceneSingleton<CombatHUD>.i != null)
+            {
+                if (turretMode == SwitchMode.Chord)
+                {
+                    if (Plugin.EvaluateSwitchState(player, "Turret Control", -1, turretMode, out _))
+                        SceneSingleton<CombatHUD>.i.ToggleAutoControl();
+                }
+                else if (Plugin.EvaluateSwitchState(player, "Turret Control", -1, turretMode, out bool desiredTurretAuto))
+                {
+                    bool currentlyAuto = Traverse.Create(SceneSingleton<CombatHUD>.i).Field("turretAutoControl").GetValue<bool>();
+                    if (currentlyAuto != desiredTurretAuto)
+                        SceneSingleton<CombatHUD>.i.ToggleAutoControl();
+                }
+            }
+
+            // --- G. EJECT (CHORD SAFETY FOR DUAL SWITCHES) ---
             if (Plugin.IsCustomMode("Eject", out SwitchMode ejectMode))
             {
                 if (ejectMode == SwitchMode.Chord)
@@ -717,15 +828,15 @@ namespace NOSS
                 }
             }
 
-            // --- F. SEPARATED FLIGHT ASSIST (PITCH LIMITER) ---
-            if (Plugin.IsCustomMode("Flight Assist (NOSS)", out SwitchMode faMode))
+            // --- H. SEPARATED FLIGHT ASSIST (PITCH LIMITER) ---
+            if (Plugin.IsCustomMode(Plugin.NAME_FLIGHT_ASSIST, out SwitchMode faMode))
             {
                 if (faMode == SwitchMode.Chord)
                 {
-                    if (Plugin.EvaluateSwitchState(player, "Flight Assist (NOSS)", Plugin.ACTION_FLIGHT_ASSIST, faMode, out _))
+                    if (Plugin.EvaluateSwitchState(player, Plugin.NAME_FLIGHT_ASSIST, Plugin.ACTION_FLIGHT_ASSIST, faMode, out _))
                         ac.TogglePitchLimiter();
                 }
-                else if (Plugin.EvaluateSwitchState(player, "Flight Assist (NOSS)", Plugin.ACTION_FLIGHT_ASSIST, faMode, out bool desiredFA))
+                else if (Plugin.EvaluateSwitchState(player, Plugin.NAME_FLIGHT_ASSIST, Plugin.ACTION_FLIGHT_ASSIST, faMode, out bool desiredFA))
                 {
                     if (ac.flightAssist != desiredFA)
                         ac.SetFlightAssist(desiredFA);
@@ -736,15 +847,15 @@ namespace NOSS
                 ac.TogglePitchLimiter();
             }
 
-            // --- G. SEPARATED AUTO-HOVER ---
-            if (Plugin.IsCustomMode("Auto-Hover (NOSS)", out SwitchMode hoverMode))
+            // --- I. SEPARATED AUTO-HOVER ---
+            if (Plugin.IsCustomMode(Plugin.NAME_AUTO_HOVER, out SwitchMode hoverMode))
             {
                 if (hoverMode == SwitchMode.Chord)
                 {
-                    if (Plugin.EvaluateSwitchState(player, "Auto-Hover (NOSS)", Plugin.ACTION_AUTO_HOVER, hoverMode, out _))
+                    if (Plugin.EvaluateSwitchState(player, Plugin.NAME_AUTO_HOVER, Plugin.ACTION_AUTO_HOVER, hoverMode, out _))
                         ac.GetControlsFilter().ToggleAutoHover();
                 }
-                else if (Plugin.EvaluateSwitchState(player, "Auto-Hover (NOSS)", Plugin.ACTION_AUTO_HOVER, hoverMode, out bool desiredHover))
+                else if (Plugin.EvaluateSwitchState(player, Plugin.NAME_AUTO_HOVER, Plugin.ACTION_AUTO_HOVER, hoverMode, out bool desiredHover))
                 {
                     if (ac.IsAutoHoverEnabled() != desiredHover)
                         ac.GetControlsFilter().ToggleAutoHover();
